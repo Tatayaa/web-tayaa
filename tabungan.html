@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cuan Lunar</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><script src="app.js"></script><script>
+const u=me();
+function draw(){const gs=DB.goals.filter(g=>g.uid===u.id).sort((a,b)=>b.id-a.id).map(g=>({...g,saved:DB.tx.filter(t=>t.goal_id===g.id).reduce((a,t)=>a+t.amt,0)}));
+page('Tabungan','tabungan',`<section class="card"><h2>${deco('jamo')} Tabunganku</h2>${gs.length?'':'<p class="empty">Belum ada target. Buat satu di bawah ya.</p>'}${gs.map(g=>{const pc=Math.min(100,g.saved/g.target*100);return`<div class="goal"><div class="hd"><b>${e(g.name)}</b><button class="x" data-del-goal="${g.id}" aria-label="Hapus target">×</button></div><div class="prog"><b style="width:${pc}%"></b></div><div class="lab">${rp(g.saved)} / ${rp(g.target)} (${Math.floor(pc)}%)${pc>=100?' 🎉':''}</div><form class="row" data-a="save" data-g="${g.id}"><input class="fld" type="number" name="amt" min="1" placeholder="Jumlah (Rp)" required><button class="btn">Tabung</button></form></div>`}).join('')}</section>
+<section class="card"><h2>Target baru</h2><form class="f" data-a="goal"><input class="fld" name="name" maxlength="40" placeholder="Nama target (misal: hp baru)" required><input class="fld" type="number" name="target" min="1" placeholder="Target (Rp)" required><button class="btn">Buat target</button></form></section>`)}
+document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,F=f.elements,a=f.dataset.a,g=DB.goals.find(x=>x.id==f.dataset.g&&x.uid===u.id);
+if(a==='goal'){const n=F.name.value.trim(),t=Math.trunc(+F.target.value);if(n&&t>0)DB.goals.push({id:nid(),uid:u.id,name:n.slice(0,40),target:t})}
+else if(a==='save'&&g){const v=Math.trunc(+F.amt.value);if(v>0)DB.tx.push({id:nid(),uid:u.id,type:'out',amt:v,cat:'Tabungan',note:'Tabung: '+g.name,d:today(),goal_id:g.id})}
+save();draw()});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-del-goal]');if(!b)return;const g=DB.goals.find(x=>x.id==b.dataset.delGoal&&x.uid===u.id);
+if(g&&confirm('Hapus target ini? Uang yang ditabung kembali ke saldo.')){DB.tx=DB.tx.filter(t=>t.goal_id!==g.id);DB.goals=DB.goals.filter(x=>x.id!==g.id);save();draw()}});
+draw();
+</script></body></html>

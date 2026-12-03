@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cuan Lunar</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><script src="app.js"></script><script>
+const u=me(),q=new URLSearchParams(location.search).get('f'),f=['in','out'].includes(q)?q:'';
+const rows=mytx(u).filter(t=>!f||t.type===f).slice(0,200);
+page('Rincian','riwayat',`<section class="card"><h2>${deco('coin')} Rincian pemasukan &amp; pengeluaran</h2>
+<div class="seg three"><a href="?"${!f?' class="on"':''}>Semua</a><a href="?f=in"${f==='in'?' class="on"':''}>Pemasukan</a><a href="?f=out"${f==='out'?' class="on"':''}>Pengeluaran</a></div>
+${rows.length?'':'<p class="empty">Belum ada catatan.</p>'}${rows.map(txrow).join('')}</section>`);
+</script></body></html>

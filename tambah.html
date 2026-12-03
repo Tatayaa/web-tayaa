@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cuan Lunar</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><script src="app.js"></script><script>
+const u=me(),t=new URLSearchParams(location.search).get('t')==='in'?'in':'out',cats=t==='in'?INC:OUT;
+page('Catat','index',`<section class="card"><h2>${t==='in'?'Catat pemasukan':'Catat pengeluaran'}</h2>
+<form class="f"><input class="fld" type="number" name="amt" min="1" placeholder="Jumlah (Rp)" required autofocus>
+<select class="fld" name="cat">${cats.map(c=>`<option>${e(c)}</option>`).join('')}</select>
+<input class="fld" name="note" maxlength="40" placeholder="Catatan (opsional)">
+<input class="fld" type="date" name="d" value="${today()}" max="${today()}">
+<div class="err"></div><button class="btn">Simpan</button><a class="btn ghost" href="index.html">Batal</a></form></section>`);
+const fm=document.querySelector('form');fm.elements.amt.focus();
+fm.onsubmit=ev=>{ev.preventDefault();const F=fm.elements,a=Math.trunc(+F.amt.value),d=F.d.value,er=fm.querySelector('.err');
+if(!(a>0))return er.textContent='Isi jumlah dulu.';
+if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>today())return er.textContent='Tanggal tidak valid.';
+DB.tx.push({id:nid(),uid:u.id,type:t,amt:a,cat:F.cat.value,note:F.note.value.trim().slice(0,40),d,goal_id:null});save();location.href='index.html'};
+</script></body></html>

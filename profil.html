@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cuan Lunar</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><script src="app.js"></script><script>
+me();
+const shrink=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(i.width,i.height);c.width=c.height=256;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,256,256);r(c.toDataURL('image/jpeg',.85))};i.src=URL.createObjectURL(f)});
+function draw(msg=''){const u=me();page('Profil','profil',`<section class="card center">${avatar(u,'big')}<h2>${e(u.name)}</h2><div class="lab">@${e(u.username)}</div>${msg?`<div class="tip">${e(msg)}</div>`:''}</section>
+<section class="card"><h2>Foto profil</h2><form class="f" data-a="foto"><input class="fld" type="file" name="p" accept="image/jpeg,image/png,image/webp" required><button class="btn">Unggah foto</button></form>${u.photo?'<form data-a="hapusfoto"><button class="btn ghost">Hapus foto</button></form>':''}</section>
+<section class="card"><h2>Ganti nama</h2><form class="f" data-a="nama"><input class="fld" name="name" maxlength="20" value="${e(u.name)}" required><button class="btn">Simpan</button></form></section>
+<section class="card"><h2>Ganti kata sandi</h2><form class="f" data-a="sandi"><input class="fld" type="password" name="old" placeholder="Kata sandi lama" autocomplete="current-password" required><input class="fld" type="password" name="new" placeholder="Baru (min. 8, huruf + angka)" autocomplete="new-password" required><button class="btn">Ganti</button></form></section>
+<a class="btn ghost" href="login.html" id="out">Keluar</a>`)}
+document.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,F=f.elements,a=f.dataset.a,u=me();let msg='';
+if(a==='nama'){const n=F.name.value.trim();if(n){u.name=n.slice(0,20);msg='Nama diganti.'}}
+else if(a==='foto'){const p=F.p.files[0];if(!p||p.size>2*1024*1024||!/^image\/(jpeg|png|webp)$/.test(p.type))msg='Foto harus JPG/PNG/WEBP, maksimal 2 MB.';else{u.photo=await shrink(p);msg='Foto profil diganti.'}}
+else if(a==='hapusfoto'){u.photo=null;msg='Foto dihapus.'}
+else if(a==='sandi'){const n=F.new.value;if(await hash(F.old.value)!==u.pass)msg='Kata sandi lama salah.';
+else if(n.length<8||!/[A-Za-z]/.test(n)||!/\d/.test(n))msg='Kata sandi baru minimal 8 karakter, ada huruf dan angka.';
+else{u.pass=await hash(n);msg='Kata sandi diganti.'}}
+save();draw(msg)});
+document.addEventListener('click',ev=>{if(ev.target.id==='out')localStorage.removeItem('cl_uid')});
+draw();
+</script></body></html>

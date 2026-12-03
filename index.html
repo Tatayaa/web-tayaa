@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cuan Lunar</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><script src="app.js"></script><script>
+const u=me(),m=today().slice(0,7),all=mytx(u),mm={in:0,out:0};
+all.filter(t=>t.d.slice(0,7)===m&&t.cat!=='Tabungan').forEach(t=>mm[t.type]+=t.amt);
+const tab=all.filter(t=>t.goal_id).reduce((a,t)=>a+t.amt,0),last=all.slice(0,3);
+page('Beranda','index',`<section class="hero"><small>Halo, ${e(u.name)}! Saldo kamu</small><div class="bal">${rp(saldo(u))}</div>
+<div class="io"><div><small>Masuk bulan ini</small><b>${rp(mm.in)}</b></div><div><small>Keluar bulan ini</small><b>${rp(mm.out)}</b></div></div></section>
+<div class="two"><a class="btn out" href="tambah.html?t=out">− Pengeluaran</a><a class="btn in" href="tambah.html?t=in">+ Pemasukan</a></div>
+<a class="card link" href="tabungan.html">${deco('jamo')}<div><b>Tabunganmu</b><div class="lab">${rp(tab)} terkumpul · mau menabung? Buka halaman tabungan</div></div><span>›</span></a>
+<section class="card"><div class="hd"><h2>${deco('coin')}catatan terbaru</h2><a href="riwayat.html">Lihat semua</a></div>${last.length?'':'<p class="empty">Belum ada catatan.</p>'}${last.map(txrow).join('')}</section>`);
+</script></body></html>

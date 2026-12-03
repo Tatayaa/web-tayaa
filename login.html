@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cuan Lunar</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><script src="app.js"></script><script>
+const mode=new URLSearchParams(location.search).get('m')==='daftar'?'daftar':'masuk',d=mode==='daftar';
+document.title='Masuk – cuan Lunar';
+document.body.insertAdjacentHTML('afterbegin',`<main class="gate"><div class="card big"><div class="ic">${deco('wallet')}</div><h1 class="wel">${d?'Buat akun baru':'Selamat datang!'}</h1><p class="sub">${d?'Mulai catat uangmu dari sini.':'Masuk untuk membuka catatan uangmu.'}</p>
+<div class="seg"><a href="?m=masuk"${!d?' class="on"':''}>Masuk</a><a href="?m=daftar"${d?' class="on"':''}>Daftar</a></div>
+<div class="note"><div>${deco('coin')}Gratis, tanpa biaya apa pun</div><div>${deco('jamo')}Nabung untuk targetmu</div><div>${deco('wallet')}Pantau saldo kapan saja</div></div>
+<form class="f"><input class="fld" name="u" placeholder="Nama pengguna" maxlength="20" autocomplete="username" required>
+<input class="fld" type="password" name="p" placeholder="Kata sandi${d?' (min. 8, huruf + angka)':''}" autocomplete="${d?'new-password':'current-password'}" required>
+<div class="err" role="alert"></div><button class="btn">${d?'Daftar sekarang':'Masuk'}</button></form></div></main>`);
+const fm=document.querySelector('form');
+fm.onsubmit=async ev=>{ev.preventDefault();const F=fm.elements,un=F.u.value.trim().toLowerCase(),pw=F.p.value,S=sessionStorage;let msg='';
+if(Date.now()<+(S.wait||0))msg='Terlalu banyak percobaan, tunggu 30 detik.';
+else if(!/^[a-z0-9_]{3,20}$/.test(un))msg='Nama pengguna 3–20 karakter: huruf, angka, atau _.';
+else if(d){if(pw.length<8||!/[A-Za-z]/.test(pw)||!/\d/.test(pw))msg='Kata sandi minimal 8 karakter, ada huruf dan angka.';
+else if(DB.users.some(x=>x.username===un))msg='Nama pengguna sudah dipakai.';
+else{const u={id:nid(),username:un,name:un,pass:await hash(pw),photo:null};DB.users.push(u);save();localStorage.setItem('cl_uid',u.id);location.href='index.html';return}}
+else{const r=DB.users.find(x=>x.username===un);if(r&&await hash(pw)===r.pass){localStorage.setItem('cl_uid',r.id);S.fails=0;location.href='index.html';return}
+S.fails=+(S.fails||0)+1;if(S.fails>=5){S.wait=Date.now()+30000;S.fails=0}msg='Nama pengguna atau kata sandi salah.'}
+fm.querySelector('.err').textContent=msg};
+</script></body></html>
